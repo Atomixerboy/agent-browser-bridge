@@ -493,9 +493,22 @@ async function handleCommand(action, params) {
     }
 
     case "run_plan": {
-      const { steps = [], closeOnFinish = false } = params;
+      const { steps = [], closeOnFinish = false, parallel = false } = params;
       if (!Array.isArray(steps) || steps.length === 0) {
         throw new Error("Missing non-empty 'steps' array");
+      }
+      if (parallel) {
+        const results = await Promise.all(
+          steps.map(async (step) => {
+            try {
+              const res = await handleCommand(step.action, step.params || {});
+              return { action: step.action, ok: true, result: res };
+            } catch (err) {
+              return { action: step.action, ok: false, error: err?.message || String(err) };
+            }
+          })
+        );
+        return { completed: results.length, parallel: true, results };
       }
       let lastTabId = null;
       const results = [];
