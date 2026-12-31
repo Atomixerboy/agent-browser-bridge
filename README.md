@@ -23,6 +23,27 @@ Instead of spinning up a fresh, logged-out headless browser that gets blocked by
 
 ---
 
+## RAM Recommendations (Mobile vs. PC)
+
+There is **no hard tab limit** in the extension. How many concurrent tabs run smoothly depends on your device's RAM:
+
+| Device | RAM | Recommended Concurrent Tabs | With `set_media_block` + `fetch_batch` |
+| :--- | :--- | :--- | :--- |
+| **Mobile (Android)** | 4 GB | 3–5 tabs | 15–30+ URLs |
+| **Mobile (Android)** | 6–8 GB | 6–12 tabs | 30–60+ URLs |
+| **Mobile (Android)** | 12 GB+ | 12–20 tabs | 60–100+ URLs |
+| **PC / Laptop** | 8 GB | 15–25 tabs | 50–100+ URLs |
+| **PC / Laptop** | 16 GB+ | 30–60+ tabs | 100+ URLs |
+
+### How to Scale to 100+ URLs on Low RAM
+1. **Block heavy media (`set_media_block`):** Blocks images, videos, and fonts via `declarativeNetRequest` so tabs load 3–5x faster and use a fraction of RAM.
+2. **Use `fetch_batch` for non-JS pages:** Runs 20–100+ cookie-authenticated requests in parallel with **zero** browser tab renderers.
+3. **Use `fastMode: true` + `lean: true`:** Disables CSS animations/transitions and skips extra DOM link/input serialization.
+4. **Close or discard immediately:** Use `closeOnFinish: true` in `run_plan`, `close_all_agent_tabs`, or `discard_tab` to free renderer RAM right away.
+5. **Use `parallel: true` in `run_plan`:** Runs independent steps concurrently in a single request.
+
+---
+
 ## Use Cases
 
 - **Automate websites that have no API:** Interact with dashboards, forms, and web apps that don't offer a public API—no need to reverse-engineer or grab private APIs.

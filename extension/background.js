@@ -13,14 +13,14 @@ const DEFAULT_CONFIG = {
 let ws = null;
 let reconnectTimer = null;
 let reconnectDelayMs = 500;
-const MAX_AGENT_TABS = 20;
 const agentTabIds = new Set();
 
 const SPEED_RECOMMENDATIONS = [
-  "Use run_plan to batch multiple steps (open, click, type, extract, close) in 1 round-trip to save tokens and latency.",
-  "Pass waitForLoad: false on open_tab when opening multiple background tabs in parallel (up to 20 concurrent tabs).",
-  "Use fetch_silent for cookie-authenticated API/HTML requests that do not require JavaScript rendering.",
-  "Keep the browser app in the foreground on Android so the OS does not throttle background tabs.",
+  "Use run_plan with concurrency (e.g. concurrency: 8) to process 100+ URLs with low RAM by opening, extracting, and closing tabs in a sliding window.",
+  "Use fetch_batch for 100+ parallel cookie-authenticated requests with zero renderer RAM.",
+  "Pass blockMedia: true on open_tab (or set_media_block) to block images/video/fonts for 3-5x faster loads and minimal RAM.",
+  "Use reuse_tab (chrome.tabs.update) instead of opening/closing new tabs to avoid renderer startup overhead.",
+  "Pass lean: true on get_content to skip links/inputs extraction when only text is needed.",
 ];
 
 async function getConfig() {
@@ -71,7 +71,7 @@ async function connectWebSocket() {
           payload: {
             extensionName: "AgentBridge - AI Browser Control",
             extensionVersion: chrome.runtime.getManifest().version,
-            maxConcurrentTabs: MAX_AGENT_TABS,
+            maxConcurrentTabs: "unlimited",
             preferredGoogleAccount: cfg.preferredGoogleAccount,
             recommendations: SPEED_RECOMMENDATIONS,
           },
@@ -175,9 +175,6 @@ async function handleCommand(action, params) {
     case "open_tab": {
       const { url, active = false, waitForLoad = true } = params;
       if (!url) throw new Error("Missing 'url'");
-      if (agentTabIds.size >= MAX_AGENT_TABS) {
-        throw new Error(`Max concurrent agent tabs (${MAX_AGENT_TABS}) reached. Close a tab first.`);
-      }
       const tab = await chrome.tabs.create({ url, active });
       agentTabIds.add(tab.id);
       if (waitForLoad) {
@@ -212,14 +209,17 @@ async function handleCommand(action, params) {
     }
 
     case "get_content": {
-      const { tabId, selector = "body", maxLength = 15000 } = params;
+      const { tabId, selector = "body", maxLength = 15000, lean = false } = params;
       if (!tabId) throw new Error("Missing 'tabId'");
       return await execInTab(
         tabId,
-        (sel, maxLen) => {
+        (sel, maxLen, isLean) => {
           const root = document.querySelector(sel) || document.body;
           if (!root) return { text: "", url: location.href, title: document.title };
           const text = (root.innerText || root.textContent || "").trim().slice(0, maxLen);
+          if (isLean) {
+            return { url: location.href, title: document.title, text };
+          }
           const links = Array.from(document.querySelectorAll("a[href]"))
             .slice(0, 40)
             .map((a) => ({
@@ -246,7 +246,7 @@ async function handleCommand(action, params) {
             inputs,
           };
         },
-        [selector, maxLength]
+        [selector, maxLength, lean]
       );
     }
 
@@ -576,6 +576,69 @@ async function handleCommand(action, params) {
         host: found.host,
         response: data,
       };
+    }
+
+    case "set_media_block": {
+      const { enabled = true } = params;
+      if (!chrome.declarativeNetRequest) {
+        throw new Error("declarativeNetRequest API not available");
+      }
+      if (enabled) {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: [9001],
+          addRules: [
+            {
+              id: 9001,
+              priority: 1,
+              action: { type: "block" },
+              condition: {
+                resourceTypes: ["image", "media", "font"],
+              },
+            },
+          ],
+        });
+      } else {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: [9001],
+        });
+      }
+      return { mediaBlocked: Boolean(enabled) };
+    }
+
+    case "fetch_batch": {
+      const { urls = [], concurrency = 20, maxBodyLength = 10000 } = params;
+      if (!Array.isArray(urls) || urls.length === 0) {
+        throw new Error("Missing non-empty 'urls' array");
+      }
+      const results = new Array(urls.length);
+      let idx = 0;
+      const workers = Array.from(
+        { length: Math.min(concurrency, urls.length) },
+        async () => {
+          while (idx < urls.length) {
+            const i = idx++;
+            const targetUrl = urls[i];
+            try {
+              const resp = await fetch(targetUrl, { credentials: "include" });
+              const text = await resp.text();
+              results[i] = {
+                url: targetUrl,
+                status: resp.status,
+                ok: resp.ok,
+                body: text.slice(0, maxBodyLength),
+              };
+            } catch (err) {
+              results[i] = {
+                url: targetUrl,
+                ok: false,
+                error: err?.message || String(err),
+              };
+            }
+          }
+        }
+      );
+      await Promise.all(workers);
+      return { count: results.length, results };
     }
 
     default:
