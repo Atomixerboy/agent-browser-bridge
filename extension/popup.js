@@ -94,5 +94,20 @@ document.getElementById("syncTeraBoxBtn").addEventListener("click", async () => 
   }
 });
 
+document.getElementById("reportBugBtn").addEventListener("click", async () => {
+  const data = await chrome.storage.local.get([
+    "connectionStatus",
+    "connectionDetail",
+  ]);
+  const version = chrome.runtime.getManifest().version;
+  const title = encodeURIComponent(`[Bug] v${version}: `);
+  const body = encodeURIComponent(
+    `### Describe the bug\n\n\n### Environment\n- Extension Version: ${version}\n- Connection Status: ${data.connectionStatus || "unknown"} (${data.connectionDetail || ""})\n- Browser: ${navigator.userAgent}\n`
+  );
+  chrome.tabs.create({
+    url: `https://github.com/Atomixerboy/agent-browser-bridge/issues/new?title=${title}&body=${body}`,
+  });
+});
+
 loadInputsOnce();
 setInterval(refreshStatusOnly, 1000);

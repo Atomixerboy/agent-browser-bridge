@@ -20,6 +20,14 @@ Instead of spinning up a fresh, logged-out headless browser that gets blocked by
 - **AI Web Subagent Helper (`ai_prompt`):** Send prompts to open/background AI web tabs.
 - **Cross-Agent Sharing (`/share` & `/logs`):** Built-in key-value store on the relay server so multiple VMs/agents can share extracted tokens or results.
 - **Speed Recommendations on Connect:** When the extension connects, it sends `recommendations` in its `hello` payload (visible in `GET /health`) so your AI agent can ask you before enabling high-speed options.
+- **Built-in Bug Reporting:** Click **Report Bug** in the extension popup to open a pre-filled GitHub Issue on this repository (stored in **GitHub Issues**, zero server setup required).
+
+### All Available Actions (`POST /command`)
+- **Tabs:** `open_tab` (`active`, `waitForLoad`, `fastMode`), `reuse_tab`, `close_tab`, `close_all_agent_tabs`, `discard_tab`, `list_tabs`
+- **Page Interaction:** `get_content` (`lean: true` for text-only), `click` (`selector`, `textMatch`, `exactText`), `type`, `eval_js`, `extract_site_code`
+- **Batch & Network:** `run_plan` (`parallel: true`, `closeOnFinish: true`), `fetch_silent`, `fetch_batch`, `set_media_block` (`enabled: true/false`)
+- **Auth & Cookies:** `google_login`, `fill_credentials`, `get_cookies`, `sync_terabox_cookie`
+- **AI Subagent:** `ai_prompt`
 
 ---
 
