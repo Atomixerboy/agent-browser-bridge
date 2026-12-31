@@ -21,6 +21,7 @@ const SPEED_RECOMMENDATIONS = [
   "Pass blockMedia: true on open_tab (or set_media_block) to block images/video/fonts for 3-5x faster loads and minimal RAM.",
   "Use reuse_tab (chrome.tabs.update) instead of opening/closing new tabs to avoid renderer startup overhead.",
   "Pass lean: true on get_content to skip links/inputs extraction when only text is needed.",
+  "Use ai_prompt + ai_read_response on AI web tabs to copy only the latest response and code blocks with minimal token usage.",
 ];
 
 async function getConfig() {
@@ -639,6 +640,45 @@ async function handleCommand(action, params) {
       );
       await Promise.all(workers);
       return { count: results.length, results };
+    }
+
+    case "ai_read_response": {
+      const { tabId, maxLength = 8000, codeOnly = false } = params;
+      if (!tabId) throw new Error("Missing 'tabId'");
+      return await execInTab(
+        tabId,
+        (maxLen, onlyCode) => {
+          const selectors = [
+            "[data-message-author-role='assistant']",
+            ".markdown",
+            "message-content",
+            "[data-testid='assistant-message']",
+            "article",
+          ];
+          let msgs = [];
+          for (const sel of selectors) {
+            const found = Array.from(document.querySelectorAll(sel));
+            if (found.length) {
+              msgs = found;
+              break;
+            }
+          }
+          const last = msgs.length ? msgs[msgs.length - 1] : document.body;
+          const codeBlocks = Array.from(last.querySelectorAll("pre code, pre"))
+            .map((el) => (el.innerText || el.textContent || "").trim())
+            .filter(Boolean);
+          const text = onlyCode
+            ? ""
+            : (last.innerText || last.textContent || "").trim().slice(0, maxLen);
+          return {
+            url: location.href,
+            codeCount: codeBlocks.length,
+            codeBlocks,
+            text,
+          };
+        },
+        [maxLength, codeOnly]
+      );
     }
 
     default:

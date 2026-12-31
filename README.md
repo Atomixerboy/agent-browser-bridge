@@ -27,7 +27,7 @@ Instead of spinning up a fresh, logged-out headless browser that gets blocked by
 - **Page Interaction:** `get_content` (`lean: true` for text-only), `click` (`selector`, `textMatch`, `exactText`), `type`, `eval_js`, `extract_site_code`
 - **Batch & Network:** `run_plan` (`parallel: true`, `closeOnFinish: true`), `fetch_silent`, `fetch_batch`, `set_media_block` (`enabled: true/false`)
 - **Auth & Cookies:** `google_login`, `fill_credentials`, `get_cookies`, `sync_terabox_cookie`
-- **AI Subagent:** `ai_prompt`
+- **AI Subagent (Low-Token):** `ai_prompt`, `ai_read_response` (`codeOnly: true` copies only code blocks from the latest AI reply without page bloat)
 
 ---
 
