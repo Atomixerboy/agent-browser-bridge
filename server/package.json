@@ -1,0 +1,12 @@
+{
+  "name": "lemur-agent-bridge-server",
+  "version": "1.0.0",
+  "description": "WebSocket + HTTP relay server connecting an AI agent to Lemur Browser extension",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

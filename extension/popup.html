@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AgentBridge - AI Browser Control</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      width: 320px;
+      margin: 0;
+      padding: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 13px;
+    }
+    h3 { margin: 0 0 10px 0; font-size: 15px; }
+    .status {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #1e293b;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #f87171;
+    }
+    .dot.connected { background: #4ade80; }
+    .dot.connecting { background: #facc15; }
+    label { display: block; margin: 8px 0 4px; color: #94a3b8; font-size: 12px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    button {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .primary { background: #3b82f6; color: white; }
+    .secondary { background: #334155; color: #e2e8f0; }
+    .note { margin-top: 8px; color: #94a3b8; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h3>Lemur AI Agent Bridge</h3>
+  <div class="status">
+    <div><span id="dot" class="dot"></span><strong id="statusText">Checking...</strong></div>
+    <div id="statusDetail" class="note" style="margin-top:4px;"></div>
+  </div>
+
+  <label for="serverUrl">Relay Server WebSocket URL</label>
+  <input id="serverUrl" type="text" placeholder="ws://localhost:8765/ws" />
+
+  <label for="token">Auth Token</label>
+  <input id="token" type="password" placeholder="Paste server token" />
+
+  <label for="vaultSyncUrl">Manhwa Vault Sync URL (TeraBox ndus)</label>
+  <input id="vaultSyncUrl" type="text" placeholder="http://localhost:8080/api/terabox/sync-cookie" />
+
+  <label for="preferredGoogleAccount">Preferred Google Account</label>
+  <input id="preferredGoogleAccount" type="text" placeholder="alpanasantosh0@gmail.com" />
+
+  <label for="savedUsername">Account Username (for fill_credentials)</label>
+  <input id="savedUsername" type="text" placeholder="Optional username" />
+
+  <label for="savedPassword">Account Password (stored locally only)</label>
+  <input id="savedPassword" type="password" placeholder="Optional password" />
+
+  <label class="check">
+    <input id="autoSelectAgent" type="checkbox" />
+    Auto-pick Google account on AI background tabs
+  </label>
+
+  <label class="check">
+    <input id="alwaysAutoSelect" type="checkbox" />
+    Always auto-pick Google account on all tabs
+  </label>
+
+  <div class="row">
+    <button id="saveBtn" class="primary">Save &amp; Connect</button>
+    <button id="disconnectBtn" class="secondary">Disconnect</button>
+  </div>
+
+  <div class="row">
+    <button id="syncTeraBoxBtn" class="secondary">Sync TeraBox ndus Now</button>
+  </div>
+
+  <div id="savedMsg" class="note"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
