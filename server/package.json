@@ -1,7 +1,7 @@
 {
-  "name": "lemur-agent-bridge-server",
+  "name": "agent-browser-bridge-server",
   "version": "1.0.0",
-  "description": "WebSocket + HTTP relay server connecting an AI agent to Lemur Browser extension",
+  "description": "WebSocket + HTTP relay server connecting an AI agent to your Chromium browser extension",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

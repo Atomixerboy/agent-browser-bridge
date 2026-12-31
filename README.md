@@ -1,6 +1,6 @@
 # AgentBridge — AI Browser Control
 
-**AgentBridge** is an open-source Manifest V3 browser extension + WebSocket/HTTP relay server that gives **any AI agent** fast, background-tab control over **any Chromium-based browser** that supports unpacked extensions (Chrome, Edge, Brave, Lemur Browser, Kiwi, Mises, etc.).
+**AgentBridge** is an open-source Manifest V3 browser extension + WebSocket/HTTP relay server that gives **any AI agent** fast, background-tab control over **any Chromium-based browser** that supports unpacked extensions (Chrome, Edge, Brave, Kiwi, Mises, etc.).
 
 Instead of spinning up a fresh, logged-out headless browser that gets blocked by bot checks, your AI agent works directly inside your real browser session—opening up to **20 concurrent background tabs** (`active: false`) without stealing your current screen focus.
 
@@ -60,8 +60,8 @@ BRIDGE_TOKEN=your-secret-token PORT=8765 node server.js
 *(If connecting from a phone/remote browser, expose port `8765` over `wss://` using a tunnel like `cloudflared` or host it on your own server.)*
 
 ### 2. Load the Unpacked Extension
-1. Download or unzip `lemur-ai-agent-bridge-extension.zip` (or use the `extension/` folder directly).
-2. Open `chrome://extensions` in your Chromium browser (Chrome, Edge, Brave, Lemur Browser, etc.).
+1. Download or unzip `agent-browser-bridge-extension.zip` (or use the `extension/` folder directly).
+2. Open `chrome://extensions` in your Chromium browser (Chrome, Edge, Brave, etc.).
 3. Enable **Developer mode** → click **Load unpacked** → select the `extension/` folder (containing `manifest.json`).
 4. Open the **AgentBridge** popup, enter:
    - **Relay Server WebSocket URL:** `ws://localhost:8765/ws` (or `wss://<your-host>/ws`)

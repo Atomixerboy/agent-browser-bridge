@@ -545,7 +545,7 @@ async function handleCommand(action, params) {
       const found = await findTeraBoxNdus();
       if (!found) {
         throw new Error(
-          "No TeraBox 'ndus' cookie found. Make sure you are logged into 1024terabox.com or terabox.com in Lemur Browser."
+          "No TeraBox 'ndus' cookie found. Make sure you are logged into 1024terabox.com or terabox.com in your Chromium browser."
         );
       }
       if (!syncUrl) {

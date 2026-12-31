@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AgentBridge - AI Browser Control",
   "version": "2.0.0",
-  "description": "Gives any AI agent fast, background-tab control over any Chromium browser (Chrome, Edge, Brave, Lemur, etc.).",
+  "description": "Gives any AI agent fast, background-tab control over any Chromium browser (Chrome, Edge, Brave, etc.).",
   "permissions": [
     "tabs",
     "scripting",
@@ -15,7 +15,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Lemur AI Agent Bridge",
+    "default_title": "AgentBridge - AI Browser Control",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

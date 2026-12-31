@@ -68,7 +68,7 @@ function dispatchToExtension(action, params = {}, timeoutMs = 30000) {
   return new Promise((resolve, reject) => {
     if (!activeExtensionSocket || activeExtensionSocket.readyState !== 1) {
       return reject(
-        new Error("No Lemur Browser extension is currently connected.")
+        new Error("No your Chromium browser extension is currently connected.")
       );
     }
     const id = crypto.randomUUID();
@@ -114,7 +114,7 @@ const server = http.createServer(async (req, res) => {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lemur Agent Bridge</title>
+  <title>AgentBridge - AI Browser Control</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 780px; margin: 24px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
     .card { background: #1e293b; border-radius: 10px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
@@ -125,7 +125,7 @@ const server = http.createServer(async (req, res) => {
   </style>
 </head>
 <body>
-  <h2>Lemur Browser AI Agent Bridge</h2>
+  <h2>AgentBridge - AI Browser Control</h2>
   <div class="card">
     <div>Status: <span class="${
       activeExtensionSocket && activeExtensionSocket.readyState === 1
@@ -306,7 +306,7 @@ setInterval(() => {
 }, 15000);
 
 server.listen(PORT, HOST, () => {
-  console.log(`Lemur Agent Bridge listening on http://${HOST}:${PORT}`);
+  console.log(`AgentBridge - AI Browser Control listening on http://${HOST}:${PORT}`);
   console.log(`Auth token: ${AUTH_TOKEN}`);
   console.log(`Preferred Google account: ${PREFERRED_GOOGLE_ACCOUNT}`);
 });
